@@ -179,13 +179,20 @@ asm_function aligned_block_load_vle8_x4_rvv
  * and store it repeatedly. vl is fixed at vlmax for the whole buffer.
  */
 asm_function aligned_block_fill_vse8_rvv
-    vsetvli t0, zero, e8, m8, ta, ma
+    beqz    a2, 3f
+    vsetvli t0, a2, e8, m8, ta, ma
     vle8.v  v0, (a1)
 1:
+    bltu    a2, t0, 2f
     vse8.v  v0, (a0)
     add     a0, a0, t0
     sub     a2, a2, t0
     bnez    a2, 1b
+    ret
+2:
+    vsetvli t0, a2, e8, m8, ta, ma
+    vse8.v  v0, (a0)
+3:
     ret
 .size aligned_block_fill_vse8_rvv, .-aligned_block_fill_vse8_rvv
 
